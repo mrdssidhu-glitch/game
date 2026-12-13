@@ -606,17 +606,24 @@
 
     .piece-img {
       position: absolute;
-      width: 96%;
-      height: 96%;
-      left: 2%;
-      top: 2%;
+      width: 112%;
+      height: 112%;
+      left: -6%;
+      top: -6%;
       object-fit: contain;
       pointer-events: none;
       user-select: none;
       -webkit-user-drag: none;
-      transition: transform 0.14s ease, filter 0.14s ease, width 0.35s ease, height 0.35s ease, left 0.35s ease, top 0.35s ease;
+      transition: transform 0.14s ease, filter 0.14s ease, width 0.28s ease, height 0.28s ease, left 0.28s ease, top 0.28s ease;
     }
 
+    .cell.stuck {
+      border-color: transparent;
+      cursor: default;
+      z-index: 1;
+    }
+
+    .cell.stuck .piece-img,
     .puzzle-grid.solved .piece-img {
       width: 140%;
       height: 140%;
@@ -857,7 +864,7 @@
 
           <div class="step-header">
             <h2 class="step-title">Choose Picture</h2>
-            <button id="btn-force-update" class="btn btn-sm" type="button" title="Clear cache and load latest version">↻ Update</button>
+            <span class="step-badge">1 / 2</span>
           </div>
 
           <div class="card">
@@ -1020,24 +1027,6 @@
         });
       }
 
-      const btnForceUpdate = document.getElementById("btn-force-update");
-      if (btnForceUpdate) {
-        btnForceUpdate.addEventListener("click", async () => {
-          btnForceUpdate.textContent = "Updating...";
-          try {
-            if ("serviceWorker" in navigator) {
-              const regs = await navigator.serviceWorker.getRegistrations();
-              await Promise.all(regs.map((r) => r.unregister()));
-            }
-            if ("caches" in window) {
-              const keys = await caches.keys();
-              await Promise.all(keys.map((k) => caches.delete(k)));
-            }
-          } catch (_) {}
-          window.location.replace(window.location.pathname + "?v=" + Date.now());
-        });
-      }
-
       if (!isStandalone) {
         window.addEventListener("beforeinstallprompt", (e) => {
           e.preventDefault();
@@ -1077,9 +1066,10 @@
       let currentScreen = 0;
       let splashTimer = setTimeout(() => {
         if (currentScreen === 0) goToScreen(1);
-      }, 1100);
+      }, 3000);
 
       function goToScreen(index) {
+        cleanupDrag();
         currentScreen = index;
         if (splashTimer && index !== 0) {
           clearTimeout(splashTimer);
@@ -1687,6 +1677,7 @@
 
       async function startNewGame() {
         const total = gridSize * gridSize;
+        cleanupDrag();
         pieceImages = await buildJigsawPieces(currentImageUrl, gridSize);
         board = shuffleArray(Array.from({ length: total }, (_, i) => i));
         tray = [null, null, null, null];
@@ -1728,6 +1719,16 @@
         return Math.abs(rA - rB) + Math.abs(cA - cB) === 1;
       }
 
+      function isPieceStuck(cellIdx) {
+        if (board[cellIdx] !== cellIdx) return false;
+        for (let i = 0; i < board.length; i++) {
+          if (i !== cellIdx && isAdjacentBoard(cellIdx, i) && board[i] === i) {
+            return true;
+          }
+        }
+        return false;
+      }
+
       function findAdjacentEmptyBoardCell(idx) {
         for (let i = 0; i < board.length; i++) {
           if (board[i] === null && isAdjacentBoard(idx, i)) return i;
@@ -1738,6 +1739,7 @@
       function movePiece(from, to) {
         if (isSolved) return;
         if (from.zone === to.zone && from.index === to.index) return;
+        if (from.zone === "board" && isPieceStuck(from.index)) return;
         const piece = getPieceAt(from);
         if (piece === null) return;
 
@@ -1785,6 +1787,7 @@
 
           if (pieceIdx !== null) {
             if (pieceIdx === cellIdx) cell.classList.add("correct");
+            if (isPieceStuck(cellIdx)) cell.classList.add("stuck");
             if (selectedLoc && selectedLoc.zone === "board" && selectedLoc.index === cellIdx) {
               cell.classList.add("selected");
             }
@@ -1825,9 +1828,24 @@
       }
 
       // --- Pointer Drag & Tap Controls ---
+      function cleanupDrag() {
+        window.removeEventListener("pointermove", onPointerMove);
+        window.removeEventListener("pointerup", onPointerUp);
+        window.removeEventListener("pointercancel", onPointerUp);
+        document.querySelectorAll(".drag-ghost").forEach((el) => el.remove());
+        dragGhost = null;
+        dragOrigin = null;
+        hoveredTarget = null;
+        hasMoved = false;
+        clearDropHighlights();
+      }
+
+      window.addEventListener("blur", cleanupDrag);
+
       function onSlotPointerDown(e) {
         if (isSolved || isPreviewing) return;
         e.preventDefault();
+        cleanupDrag();
         const el = e.currentTarget;
         const loc = { zone: el.dataset.zone, index: Number(el.dataset.index) };
         const piece = getPieceAt(loc);
@@ -1839,6 +1857,9 @@
           }
           return;
         }
+
+        // Pieces that are stuck together in their correct spots stay locked
+        if (loc.zone === "board" && isPieceStuck(loc.index)) return;
 
         dragOrigin = loc;
         dragStartX = e.clientX;
