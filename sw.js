@@ -1,4 +1,4 @@
-const CACHE_NAME = "tilecraft-v4";
+const CACHE_NAME = "tilecraft-v5";
 const ASSETS = [
   "./",
   "./index.html",
@@ -29,9 +29,9 @@ self.addEventListener("activate", (event) => {
 self.addEventListener("fetch", (event) => {
   if (event.request.method !== "GET") return;
 
-  if (event.request.mode === "navigate" || event.request.url.endsWith("index.html")) {
+  if (event.request.mode === "navigate" || event.request.url.includes("index.html")) {
     event.respondWith(
-      fetch(event.request)
+      fetch(event.request, { cache: "no-store" })
         .then((response) => {
           if (response && response.status === 200) {
             const clone = response.clone();

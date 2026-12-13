@@ -606,14 +606,22 @@
 
     .piece-img {
       position: absolute;
+      width: 96%;
+      height: 96%;
+      left: 2%;
+      top: 2%;
+      object-fit: contain;
+      pointer-events: none;
+      user-select: none;
+      -webkit-user-drag: none;
+      transition: transform 0.14s ease, filter 0.14s ease, width 0.35s ease, height 0.35s ease, left 0.35s ease, top 0.35s ease;
+    }
+
+    .puzzle-grid.solved .piece-img {
       width: 140%;
       height: 140%;
       left: -20%;
       top: -20%;
-      pointer-events: none;
-      user-select: none;
-      -webkit-user-drag: none;
-      transition: transform 0.14s ease, filter 0.14s ease;
     }
 
     .cell.has-piece {
@@ -858,7 +866,7 @@
           <div class="step-header">
             <button id="btn-back-title" class="btn btn-sm" type="button">&larr; Title</button>
             <h2 class="step-title">Choose Picture</h2>
-            <span class="step-badge">1 / 2</span>
+            <button id="btn-force-update" class="btn btn-sm" type="button" title="Clear cache and load latest version">↻ Update</button>
           </div>
 
           <div class="card">
@@ -1015,7 +1023,27 @@
           window.location.reload();
         });
         window.addEventListener("load", () => {
-          navigator.serviceWorker.register("./sw.js").catch(() => {});
+          navigator.serviceWorker.register("./sw.js", { updateViaCache: "none" }).then((reg) => {
+            reg.update().catch(() => {});
+          }).catch(() => {});
+        });
+      }
+
+      const btnForceUpdate = document.getElementById("btn-force-update");
+      if (btnForceUpdate) {
+        btnForceUpdate.addEventListener("click", async () => {
+          btnForceUpdate.textContent = "Updating...";
+          try {
+            if ("serviceWorker" in navigator) {
+              const regs = await navigator.serviceWorker.getRegistrations();
+              await Promise.all(regs.map((r) => r.unregister()));
+            }
+            if ("caches" in window) {
+              const keys = await caches.keys();
+              await Promise.all(keys.map((k) => caches.delete(k)));
+            }
+          } catch (_) {}
+          window.location.replace(window.location.pathname + "?v=" + Date.now());
         });
       }
 
@@ -1055,7 +1083,17 @@
       const pagesEl = document.getElementById("pages");
       const chosenPreview = document.getElementById("chosen-preview");
 
+      let currentScreen = 0;
+      let splashTimer = setTimeout(() => {
+        if (currentScreen === 0) goToScreen(1);
+      }, 1100);
+
       function goToScreen(index) {
+        currentScreen = index;
+        if (splashTimer && index !== 0) {
+          clearTimeout(splashTimer);
+          splashTimer = null;
+        }
         pagesEl.style.transform = `translateX(-${index * 25}%)`;
         if (index !== 3) {
           stopTimer();
@@ -1606,9 +1644,12 @@
                 );
                 ctx.restore();
 
-                // Crisp jigsaw cut border so piece shapes are easy to read
-                ctx.lineWidth = 2.5;
-                ctx.strokeStyle = "rgba(31, 30, 28, 0.42)";
+                // Crisp double-stroke jigsaw boundary so piece cuts are clearly visible
+                ctx.lineWidth = 4.5;
+                ctx.strokeStyle = "rgba(20, 18, 16, 0.78)";
+                ctx.stroke();
+                ctx.lineWidth = 1.6;
+                ctx.strokeStyle = "rgba(255, 255, 255, 0.65)";
                 ctx.stroke();
 
                 ctx.restore();
