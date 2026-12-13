@@ -1,4 +1,4 @@
-const CACHE_NAME = "tilecraft-v5";
+const CACHE_NAME = "tilecraft-v6";
 const ASSETS = [
   "./",
   "./index.html",
