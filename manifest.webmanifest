@@ -1,0 +1,18 @@
+{
+  "name": "TileCraft — Offline Photo Puzzle",
+  "short_name": "TileCraft",
+  "description": "Offline photo puzzle game for phone and laptop. Pick any image from your gallery or files and rebuild it.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#F6F3EE",
+  "theme_color": "#C85A32",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
