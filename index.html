@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="description" content="Offline photo puzzle game for phone and laptop. Pick any image from your gallery or files and rebuild it across three difficulty levels." />
+  <meta name="description" content="Offline photo puzzle game for phone and laptop. Pick any image from your gallery or built-in nature, city, and animal art and rebuild it." />
   <meta name="theme-color" content="#C85A32" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
@@ -26,9 +26,9 @@
       --success: #3D7A5A;
       --success-soft: #E6F2EC;
       --shadow-sm: 0 2px 6px rgba(31, 30, 28, 0.06);
-      --shadow-md: 0 10px 30px rgba(31, 30, 28, 0.08);
+      --shadow-md: 0 10px 28px rgba(31, 30, 28, 0.08);
       --shadow-lift: 0 16px 32px rgba(31, 30, 28, 0.22);
-      --radius-lg: 20px;
+      --radius-lg: 18px;
       --radius-md: 12px;
       --radius-sm: 8px;
       --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
@@ -42,21 +42,61 @@
     html, body {
       margin: 0;
       padding: 0;
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
       background-color: var(--bg);
       color: var(--ink);
       font-family: var(--font-sans);
-      min-height: 100dvh;
-      line-height: 1.45;
+      line-height: 1.35;
       overscroll-behavior: none;
     }
 
-    .app {
-      max-width: 960px;
-      margin: 0 auto;
-      padding: 20px 16px 36px;
+    /* Two-page horizontal slider */
+    .viewport {
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .pages {
+      display: flex;
+      width: 200%;
+      height: 100%;
+      transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: transform;
+    }
+
+    .pages.show-play {
+      transform: translateX(-50%);
+    }
+
+    .page {
+      width: 50%;
+      height: 100dvh;
+      overflow: hidden;
       display: flex;
       flex-direction: column;
-      gap: 18px;
+      align-items: center;
+      justify-content: center;
+      padding: clamp(10px, 2.2vh, 22px) clamp(12px, 3vw, 24px);
+    }
+
+    .page-inner {
+      width: 100%;
+      max-width: 520px;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: clamp(8px, 1.5vh, 14px);
+    }
+
+    .play-inner {
+      max-width: 720px;
+      justify-content: space-between;
+      align-items: center;
     }
 
     /* PWA Install Banner */
@@ -64,12 +104,13 @@
       display: none;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
-      padding: 12px 16px;
+      gap: 10px;
+      padding: 8px 12px;
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius-md);
       box-shadow: var(--shadow-sm);
+      flex-shrink: 0;
     }
 
     .install-banner.visible {
@@ -79,14 +120,14 @@
     .install-info {
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 10px;
       min-width: 0;
     }
 
     .install-icon {
-      width: 36px;
-      height: 36px;
-      border-radius: 9px;
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
       background: var(--accent-soft);
       color: var(--accent);
       display: grid;
@@ -100,20 +141,23 @@
 
     .install-text strong {
       display: block;
-      font-size: 0.92rem;
+      font-size: 0.84rem;
       font-weight: 700;
     }
 
     .install-text span {
       display: block;
-      font-size: 0.8rem;
+      font-size: 0.74rem;
       color: var(--ink-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .install-actions {
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 4px;
       flex-shrink: 0;
     }
 
@@ -122,13 +166,13 @@
       border: none;
       background: transparent;
       color: var(--ink-muted);
-      width: 32px;
-      height: 32px;
-      border-radius: 8px;
+      width: 28px;
+      height: 28px;
+      border-radius: 7px;
       cursor: pointer;
       display: grid;
       place-items: center;
-      font-size: 1.2rem;
+      font-size: 1.15rem;
       line-height: 1;
     }
 
@@ -137,25 +181,18 @@
       color: var(--ink);
     }
 
-    /* Header */
-    .header {
+    /* Setup Header */
+    .setup-header {
       display: flex;
       align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      flex-wrap: wrap;
-    }
-
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 12px;
+      gap: 10px;
+      flex-shrink: 0;
     }
 
     .brand-icon {
-      width: 40px;
-      height: 40px;
-      border-radius: 11px;
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
       background: var(--accent);
       color: #fff;
       display: grid;
@@ -164,23 +201,264 @@
       flex-shrink: 0;
     }
 
-    .brand h1 {
+    .setup-header h1 {
       margin: 0;
-      font-size: 1.35rem;
+      font-size: clamp(1.1rem, 2.6vh, 1.35rem);
       font-weight: 700;
       letter-spacing: -0.02em;
     }
 
-    .brand p {
+    .setup-header p {
       margin: 0;
-      font-size: 0.85rem;
+      font-size: 0.78rem;
       color: var(--ink-muted);
     }
 
-    .header-actions {
+    /* Setup Card */
+    .setup-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: clamp(12px, 2vh, 18px);
+      box-shadow: var(--shadow-md);
+      display: flex;
+      flex-direction: column;
+      gap: clamp(10px, 1.8vh, 16px);
+      flex: 1;
+      min-height: 0;
+      justify-content: space-between;
+    }
+
+    .section-block {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      min-height: 0;
+    }
+
+    .section-block.grow {
+      flex: 1;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .section-title {
+      margin: 0;
+      font-size: 0.76rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--ink-muted);
+    }
+
+    /* Segmented Tabs: Default vs Own Photo */
+    .source-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px;
+      padding: 4px;
+      background: var(--bg);
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    .tab-btn {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--ink-muted);
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 600;
+      padding: 8px 10px;
+      border-radius: 9px;
+      cursor: pointer;
+      transition: background-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .tab-btn.active {
+      background: var(--surface);
+      color: var(--ink);
+      box-shadow: var(--shadow-sm);
+    }
+
+    /* Source Panels */
+    .source-panel {
+      display: none;
+      flex: 1;
+      min-height: 0;
+    }
+
+    .source-panel.active {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    /* Default Images Grid (3x2 = 6 images: Nature, City, Animals) */
+    .sample-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      grid-template-rows: repeat(2, 1fr);
+      gap: clamp(6px, 1.2vh, 10px);
+      width: 100%;
+      height: 100%;
+      max-height: 36dvh;
+      margin: 0 auto;
+    }
+
+    .sample-thumb {
+      position: relative;
+      border-radius: var(--radius-md);
+      border: 2.5px solid transparent;
+      padding: 0;
+      overflow: hidden;
+      cursor: pointer;
+      background: var(--surface-muted);
+      transition: transform 0.14s ease, border-color 0.14s ease;
+      width: 100%;
+      height: 100%;
+    }
+
+    .sample-thumb:hover {
+      transform: translateY(-1px);
+    }
+
+    .sample-thumb.active {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px rgba(200, 90, 50, 0.2);
+    }
+
+    .sample-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .sample-label {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      padding: 14px 6px 5px;
+      background: linear-gradient(transparent, rgba(18, 17, 15, 0.78));
+      color: #fff;
+      font-size: 0.7rem;
+      font-weight: 600;
+      text-align: left;
+      pointer-events: none;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Own Image Picker Panel */
+    .upload-zone {
+      width: 100%;
+      height: 100%;
+      max-height: 36dvh;
+      border: 2px dashed var(--border);
+      border-radius: var(--radius-md);
+      background: var(--bg);
+      color: var(--ink);
+      font-family: inherit;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 14px;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .upload-zone:hover {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .upload-preview {
+      width: min(140px, 22dvh);
+      height: min(140px, 22dvh);
+      border-radius: var(--radius-md);
+      object-fit: cover;
+      box-shadow: var(--shadow-sm);
+      display: none;
+    }
+
+    .upload-preview.visible {
+      display: block;
+    }
+
+    .upload-cta {
       display: flex;
       align-items: center;
       gap: 8px;
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+
+    .upload-sub {
+      font-size: 0.76rem;
+      color: var(--ink-muted);
+    }
+
+    /* Level Selector */
+    .level-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .level-btn {
+      appearance: none;
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      border-radius: var(--radius-md);
+      padding: clamp(8px, 1.3vh, 12px) 6px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      font-family: inherit;
+      color: var(--ink);
+      transition: all 0.15s ease;
+    }
+
+    .level-btn:hover {
+      background: var(--bg);
+    }
+
+    .level-btn.active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .level-name {
+      font-size: 0.88rem;
+      font-weight: 700;
+    }
+
+    .level-meta {
+      font-size: 0.74rem;
+      color: var(--ink-muted);
+    }
+
+    .level-btn.active .level-meta {
+      color: var(--accent);
+      opacity: 0.88;
     }
 
     /* Buttons */
@@ -190,16 +468,16 @@
       background: var(--surface);
       color: var(--ink);
       font-family: inherit;
-      font-size: 0.9rem;
+      font-size: 0.88rem;
       font-weight: 600;
-      padding: 10px 16px;
+      padding: 9px 14px;
       border-radius: var(--radius-md);
       cursor: pointer;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 8px;
-      transition: transform 0.12s ease, background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+      gap: 7px;
+      transition: transform 0.12s ease, background-color 0.15s ease, border-color 0.15s ease;
       box-shadow: var(--shadow-sm);
       user-select: none;
     }
@@ -213,8 +491,16 @@
     }
 
     .btn-sm {
-      padding: 8px 14px;
-      font-size: 0.84rem;
+      padding: 6px 11px;
+      font-size: 0.8rem;
+      border-radius: 9px;
+    }
+
+    .btn-lg {
+      width: 100%;
+      padding: clamp(11px, 1.7vh, 14px) 18px;
+      font-size: 0.98rem;
+      font-weight: 700;
     }
 
     .btn-primary {
@@ -228,47 +514,41 @@
       border-color: var(--accent-hover);
     }
 
-    /* Main Layout */
-    .workspace {
-      display: grid;
-      grid-template-columns: 1fr 300px;
-      gap: 20px;
-      align-items: start;
-    }
-
-    @media (max-width: 820px) {
-      .workspace {
-        grid-template-columns: 1fr;
-      }
-    }
-
-    /* Board Card */
-    .board-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-lg);
-      padding: 16px;
-      box-shadow: var(--shadow-md);
+    /* --- Page 2: Play Screen --- */
+    .play-topbar {
+      width: 100%;
       display: flex;
-      flex-direction: column;
-      gap: 14px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .play-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
     }
 
     .stats-bar {
+      width: 100%;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      padding: 8px 12px;
-      background: var(--bg);
+      padding: 8px 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
       border-radius: var(--radius-md);
-      font-size: 0.88rem;
+      font-size: 0.84rem;
+      box-shadow: var(--shadow-sm);
+      flex-shrink: 0;
     }
 
     .stat-group {
       display: flex;
       align-items: center;
-      gap: 16px;
+      gap: 14px;
     }
 
     .stat {
@@ -279,7 +559,7 @@
 
     .stat-label {
       color: var(--ink-muted);
-      font-size: 0.8rem;
+      font-size: 0.76rem;
       font-weight: 500;
     }
 
@@ -288,14 +568,25 @@
       font-variant-numeric: tabular-nums;
     }
 
+    /* Board container that ALWAYS fits screen without scroll */
+    .board-wrap {
+      flex: 1;
+      width: 100%;
+      min-height: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
     .board-stage {
       position: relative;
-      width: 100%;
+      width: min(100%, 100vw - 28px, 100dvh - 165px);
+      height: min(100%, 100vw - 28px, 100dvh - 165px);
       aspect-ratio: 1 / 1;
-      max-height: 68dvh;
-      margin: 0 auto;
-      background: var(--surface-muted);
+      background: var(--surface);
+      border: 1px solid var(--border);
       border-radius: var(--radius-md);
+      box-shadow: var(--shadow-md);
       overflow: hidden;
       touch-action: none;
       user-select: none;
@@ -317,7 +608,7 @@
       background-repeat: no-repeat;
       border-radius: 3px;
       cursor: grab;
-      transition: transform 0.16s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.16s ease, outline-color 0.15s ease;
+      transition: transform 0.16s cubic-bezier(0.2, 0.8, 0.2, 1), outline-color 0.15s ease;
       overflow: hidden;
       touch-action: none;
     }
@@ -360,7 +651,6 @@
       transition: gap 0.35s ease, padding 0.35s ease;
     }
 
-    /* Reference Preview Overlay */
     .preview-overlay {
       position: absolute;
       inset: 0;
@@ -377,7 +667,6 @@
       pointer-events: auto;
     }
 
-    /* Win Overlay */
     .win-overlay {
       position: absolute;
       inset: 0;
@@ -386,7 +675,7 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 20px;
+      padding: 18px;
       opacity: 0;
       pointer-events: none;
       transition: opacity 0.28s ease;
@@ -402,8 +691,8 @@
       background: var(--surface);
       color: var(--ink);
       border-radius: var(--radius-lg);
-      padding: 24px;
-      max-width: 320px;
+      padding: 22px;
+      max-width: 300px;
       width: 100%;
       text-align: center;
       box-shadow: var(--shadow-lift);
@@ -416,25 +705,25 @@
     }
 
     .win-badge {
-      width: 52px;
-      height: 52px;
+      width: 48px;
+      height: 48px;
       border-radius: 50%;
       background: var(--success-soft);
       color: var(--success);
       display: grid;
       place-items: center;
-      margin: 0 auto 12px;
+      margin: 0 auto 10px;
     }
 
     .win-card h2 {
       margin: 0 0 6px;
-      font-size: 1.35rem;
+      font-size: 1.25rem;
     }
 
     .win-card p {
-      margin: 0 0 18px;
+      margin: 0 0 16px;
       color: var(--ink-muted);
-      font-size: 0.92rem;
+      font-size: 0.88rem;
     }
 
     .win-actions {
@@ -443,7 +732,6 @@
       gap: 8px;
     }
 
-    /* Drag Ghost */
     .drag-ghost {
       position: fixed;
       pointer-events: none;
@@ -455,134 +743,12 @@
       background-repeat: no-repeat;
     }
 
-    /* Controls Sidebar */
-    .controls-panel {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-lg);
-      padding: 18px;
-      box-shadow: var(--shadow-md);
-      display: flex;
-      flex-direction: column;
-      gap: 18px;
-    }
-
-    .section-title {
-      margin: 0 0 10px;
-      font-size: 0.82rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      color: var(--ink-muted);
-    }
-
-    .upload-btn {
-      width: 100%;
-      padding: 14px 16px;
-      border: 2px dashed var(--border);
-      border-radius: var(--radius-md);
-      background: var(--bg);
-      color: var(--ink);
-      font-family: inherit;
-      font-size: 0.92rem;
-      font-weight: 600;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 10px;
-      transition: border-color 0.15s ease, background-color 0.15s ease;
-    }
-
-    .upload-btn:hover {
-      border-color: var(--accent);
-      background: var(--accent-soft);
-    }
-
-    .level-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-    }
-
-    .level-btn {
-      appearance: none;
-      border: 1.5px solid var(--border);
-      background: var(--surface);
-      border-radius: var(--radius-md);
-      padding: 10px 6px;
-      cursor: pointer;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 2px;
-      font-family: inherit;
-      color: var(--ink);
-      transition: all 0.15s ease;
-    }
-
-    .level-btn:hover {
-      background: var(--bg);
-    }
-
-    .level-btn.active {
-      border-color: var(--accent);
-      background: var(--accent-soft);
-      color: var(--accent);
-    }
-
-    .level-name {
-      font-size: 0.88rem;
-      font-weight: 700;
-    }
-
-    .level-meta {
-      font-size: 0.74rem;
-      color: var(--ink-muted);
-    }
-
-    .level-btn.active .level-meta {
-      color: var(--accent);
-      opacity: 0.85;
-    }
-
-    .sample-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-    }
-
-    .sample-thumb {
-      aspect-ratio: 1 / 1;
-      border-radius: var(--radius-sm);
-      border: 2px solid transparent;
-      padding: 0;
-      overflow: hidden;
-      cursor: pointer;
-      background: var(--surface-muted);
-      transition: transform 0.15s ease, border-color 0.15s ease;
-    }
-
-    .sample-thumb:hover {
-      transform: translateY(-2px);
-    }
-
-    .sample-thumb.active {
-      border-color: var(--accent);
-    }
-
-    .sample-thumb img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-    }
-
     .hint-text {
       margin: 0;
-      font-size: 0.82rem;
+      font-size: 0.78rem;
       color: var(--ink-muted);
       text-align: center;
+      flex-shrink: 0;
     }
 
     .sr-only {
@@ -598,143 +764,179 @@
   </style>
 </head>
 <body>
-  <div class="app">
-    <div id="install-banner" class="install-banner" role="region" aria-label="Install app">
-      <div class="install-info">
-        <div class="install-icon" aria-hidden="true">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
-            <polyline points="7 10 12 15 17 10"/>
-            <line x1="12" x2="12" y1="15" y2="3"/>
-          </svg>
-        </div>
-        <div class="install-text">
-          <strong>Install TileCraft</strong>
-          <span id="install-desc">Play offline anytime from your home screen.</span>
-        </div>
-      </div>
-      <div class="install-actions">
-        <button id="btn-install" class="btn btn-primary btn-sm" type="button">Install</button>
-        <button id="btn-dismiss-install" class="btn-dismiss" type="button" aria-label="Dismiss install banner">&times;</button>
-      </div>
-    </div>
-
-    <header class="header">
-      <div class="brand">
-        <div class="brand-icon" aria-hidden="true">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-            <rect x="3" y="3" width="7" height="7" rx="1.5"/>
-            <rect x="14" y="3" width="7" height="7" rx="1.5"/>
-            <rect x="14" y="14" width="7" height="7" rx="1.5"/>
-            <rect x="3" y="14" width="7" height="7" rx="1.5"/>
-          </svg>
-        </div>
-        <div>
-          <h1>TileCraft Puzzle</h1>
-          <p>Offline photo puzzle for phone &amp; laptop</p>
-        </div>
-      </div>
-      <div class="header-actions">
-        <button id="btn-preview" class="btn" type="button" aria-pressed="false" title="Toggle original image preview">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/>
-            <circle cx="12" cy="12" r="3"/>
-          </svg>
-          Preview
-        </button>
-        <button id="btn-shuffle" class="btn btn-primary" type="button">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M2 18h1.4c1.3 0 2.5-.6 3.3-1.7l6.1-8.6c.7-1.1 2-1.7 3.3-1.7H22"/>
-            <path d="m18 2 4 4-4 4"/>
-            <path d="M2 6h1.9c1.5 0 2.9.9 3.6 2.2"/>
-            <path d="M22 18h-5.9c-1.3 0-2.6-.7-3.3-1.8l-.5-.8"/>
-            <path d="m18 14 4 4-4 4"/>
-          </svg>
-          Shuffle
-        </button>
-      </div>
-    </header>
-
-    <main class="workspace">
-      <section class="board-card" aria-label="Puzzle Board">
-        <div class="stats-bar">
-          <div class="stat-group">
-            <div class="stat">
-              <span class="stat-label">Moves</span>
-              <span id="stat-moves" class="stat-value">0</span>
-            </div>
-            <div class="stat">
-              <span class="stat-label">Time</span>
-              <span id="stat-time" class="stat-value">00:00</span>
-            </div>
-          </div>
-          <div class="stat">
-            <span class="stat-label">Placed</span>
-            <span id="stat-progress" class="stat-value">0 / 25</span>
-          </div>
-        </div>
-
-        <div id="board-stage" class="board-stage">
-          <div id="puzzle-grid" class="puzzle-grid" role="grid" aria-label="Puzzle pieces"></div>
-          <div id="preview-overlay" class="preview-overlay" aria-hidden="true"></div>
-          <div id="win-overlay" class="win-overlay" role="dialog" aria-modal="true" aria-labelledby="win-title">
-            <div class="win-card">
-              <div class="win-badge" aria-hidden="true">
-                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M20 6 9 17l-5-5"/>
+  <div class="viewport">
+    <div id="pages" class="pages">
+      <!-- PAGE 1: SETUP -->
+      <section class="page" aria-label="Puzzle Setup">
+        <div class="page-inner">
+          <div id="install-banner" class="install-banner" role="region" aria-label="Install app">
+            <div class="install-info">
+              <div class="install-icon" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                  <polyline points="7 10 12 15 17 10"/>
+                  <line x1="12" x2="12" y1="15" y2="3"/>
                 </svg>
               </div>
-              <h2 id="win-title">Puzzle Complete!</h2>
-              <p id="win-summary">Solved in 0 moves and 00:00.</p>
-              <div class="win-actions">
-                <button id="btn-next-level" class="btn btn-primary" type="button">Try Next Level</button>
-                <button id="btn-play-again" class="btn" type="button">Play Again</button>
+              <div class="install-text">
+                <strong>Install TileCraft</strong>
+                <span id="install-desc">Play offline anytime from your home screen.</span>
+              </div>
+            </div>
+            <div class="install-actions">
+              <button id="btn-install" class="btn btn-primary btn-sm" type="button">Install</button>
+              <button id="btn-dismiss-install" class="btn-dismiss" type="button" aria-label="Dismiss install banner">&times;</button>
+            </div>
+          </div>
+
+          <header class="setup-header">
+            <div class="brand-icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="3" width="7" height="7" rx="1.5"/>
+                <rect x="14" y="3" width="7" height="7" rx="1.5"/>
+                <rect x="14" y="14" width="7" height="7" rx="1.5"/>
+                <rect x="3" y="14" width="7" height="7" rx="1.5"/>
+              </svg>
+            </div>
+            <div>
+              <h1>TileCraft Puzzle</h1>
+              <p>Offline photo puzzle · Nature, City, Animals &amp; Your Photos</p>
+            </div>
+          </header>
+
+          <div class="setup-card">
+            <div class="section-block grow">
+              <div class="source-tabs" role="tablist" aria-label="Image source">
+                <button id="tab-default" class="tab-btn active" type="button" role="tab" aria-selected="true">Built-in Images</button>
+                <button id="tab-custom" class="tab-btn" type="button" role="tab" aria-selected="false">My Photo</button>
+              </div>
+
+              <div id="panel-default" class="source-panel active" role="tabpanel">
+                <div id="sample-grid" class="sample-grid"></div>
+              </div>
+
+              <div id="panel-custom" class="source-panel" role="tabpanel">
+                <input id="file-input" class="sr-only" type="file" accept="image/*" />
+                <button id="btn-upload" class="upload-zone" type="button">
+                  <img id="upload-preview" class="upload-preview" alt="Selected custom photo" />
+                  <span class="upload-cta">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                      <polyline points="17 8 12 3 7 8"/>
+                      <line x1="12" x2="12" y1="3" y2="15"/>
+                    </svg>
+                    <span id="upload-cta-text">Pick from Gallery / Files</span>
+                  </span>
+                  <span class="upload-sub">Stays 100% private &amp; offline on your device</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="section-block">
+              <h2 class="section-title">Difficulty Level</h2>
+              <div class="level-grid" role="radiogroup" aria-label="Difficulty level">
+                <button class="level-btn active" type="button" data-grid="5" id="level-easy">
+                  <span class="level-name">Easy</span>
+                  <span class="level-meta">5×5 · 25 pcs</span>
+                </button>
+                <button class="level-btn" type="button" data-grid="6" id="level-medium">
+                  <span class="level-name">Medium</span>
+                  <span class="level-meta">6×6 · 36 pcs</span>
+                </button>
+                <button class="level-btn" type="button" data-grid="7" id="level-hard">
+                  <span class="level-name">Hard</span>
+                  <span class="level-meta">7×7 · 49 pcs</span>
+                </button>
+              </div>
+            </div>
+
+            <button id="btn-play" class="btn btn-primary btn-lg" type="button">
+              Play Puzzle
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M5 12h14"/>
+                <path d="m12 5 7 7-7 7"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- PAGE 2: PLAY -->
+      <section class="page" aria-label="Puzzle Board">
+        <div class="page-inner play-inner">
+          <div class="play-topbar">
+            <button id="btn-back" class="btn btn-sm" type="button">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M19 12H5"/>
+                <path d="m12 19-7-7 7-7"/>
+              </svg>
+              Setup
+            </button>
+            <div class="play-actions">
+              <button id="btn-preview" class="btn btn-sm" type="button" aria-pressed="false">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/>
+                  <circle cx="12" cy="12" r="3"/>
+                </svg>
+                Preview
+              </button>
+              <button id="btn-shuffle" class="btn btn-primary btn-sm" type="button">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M2 18h1.4c1.3 0 2.5-.6 3.3-1.7l6.1-8.6c.7-1.1 2-1.7 3.3-1.7H22"/>
+                  <path d="m18 2 4 4-4 4"/>
+                  <path d="M2 6h1.9c1.5 0 2.9.9 3.6 2.2"/>
+                  <path d="M22 18h-5.9c-1.3 0-2.6-.7-3.3-1.8l-.5-.8"/>
+                  <path d="m18 14 4 4-4 4"/>
+                </svg>
+                Shuffle
+              </button>
+            </div>
+          </div>
+
+          <div class="stats-bar">
+            <div class="stat-group">
+              <div class="stat">
+                <span class="stat-label">Moves</span>
+                <span id="stat-moves" class="stat-value">0</span>
+              </div>
+              <div class="stat">
+                <span class="stat-label">Time</span>
+                <span id="stat-time" class="stat-value">00:00</span>
+              </div>
+            </div>
+            <div class="stat">
+              <span class="stat-label">Placed</span>
+              <span id="stat-progress" class="stat-value">0 / 25</span>
+            </div>
+          </div>
+
+          <div class="board-wrap">
+            <div id="board-stage" class="board-stage">
+              <div id="puzzle-grid" class="puzzle-grid" role="grid" aria-label="Puzzle pieces"></div>
+              <div id="preview-overlay" class="preview-overlay" aria-hidden="true"></div>
+              <div id="win-overlay" class="win-overlay" role="dialog" aria-modal="true" aria-labelledby="win-title">
+                <div class="win-card">
+                  <div class="win-badge" aria-hidden="true">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M20 6 9 17l-5-5"/>
+                    </svg>
+                  </div>
+                  <h2 id="win-title">Puzzle Complete!</h2>
+                  <p id="win-summary">Solved in 0 moves and 00:00.</p>
+                  <div class="win-actions">
+                    <button id="btn-next-level" class="btn btn-primary" type="button">Try Next Level</button>
+                    <button id="btn-play-again" class="btn" type="button">Play Again</button>
+                    <button id="btn-change-image" class="btn" type="button">Change Image</button>
+                  </div>
+                </div>
               </div>
             </div>
           </div>
-        </div>
 
-        <p class="hint-text">Drag a piece onto another, or tap two pieces to swap them.</p>
+          <p class="hint-text">Drag a piece onto another, or tap two pieces to swap.</p>
+        </div>
       </section>
-
-      <aside class="controls-panel" aria-label="Puzzle Settings">
-        <div>
-          <h2 class="section-title">1. Choose Your Image</h2>
-          <input id="file-input" class="sr-only" type="file" accept="image/*" />
-          <button id="btn-upload" class="upload-btn" type="button">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
-              <polyline points="17 8 12 3 7 8"/>
-              <line x1="12" x2="12" y1="3" y2="15"/>
-            </svg>
-            Pick from Gallery / Files
-          </button>
-        </div>
-
-        <div>
-          <h2 class="section-title">2. Difficulty Level</h2>
-          <div class="level-grid" role="radiogroup" aria-label="Difficulty level">
-            <button class="level-btn active" type="button" data-grid="5" id="level-easy">
-              <span class="level-name">Easy</span>
-              <span class="level-meta">5×5 · 25 pcs</span>
-            </button>
-            <button class="level-btn" type="button" data-grid="6" id="level-medium">
-              <span class="level-name">Medium</span>
-              <span class="level-meta">6×6 · 36 pcs</span>
-            </button>
-            <button class="level-btn" type="button" data-grid="7" id="level-hard">
-              <span class="level-name">Hard</span>
-              <span class="level-meta">7×7 · 49 pcs</span>
-            </button>
-          </div>
-        </div>
-
-        <div>
-          <h2 class="section-title">Or Try a Built-in Image</h2>
-          <div id="sample-grid" class="sample-grid"></div>
-        </div>
-      </aside>
-    </main>
+    </div>
   </div>
 
   <script>
@@ -763,7 +965,6 @@
           installBanner.classList.add("visible");
         });
 
-        // iOS Safari does not fire beforeinstallprompt; show manual Add to Home Screen hint
         const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
         const isSafari = /^((?!chrome|android).)*safari/i.test(navigator.userAgent);
         if (isIOS && isSafari) {
@@ -792,8 +993,56 @@
         installBanner.classList.remove("visible");
       });
 
+      // --- Two-Page Navigation & Source Tabs ---
+      const pagesEl = document.getElementById("pages");
+      const tabDefault = document.getElementById("tab-default");
+      const tabCustom = document.getElementById("tab-custom");
+      const panelDefault = document.getElementById("panel-default");
+      const panelCustom = document.getElementById("panel-custom");
+      const btnPlay = document.getElementById("btn-play");
+      const btnBack = document.getElementById("btn-back");
+      const btnChangeImage = document.getElementById("btn-change-image");
+
+      let activeSource = "default"; // "default" | "custom"
+      let selectedDefaultUrl = "";
+      let customImageUrl = "";
+
+      function setSourceTab(source) {
+        activeSource = source;
+        const isDefault = source === "default";
+        tabDefault.classList.toggle("active", isDefault);
+        tabCustom.classList.toggle("active", !isDefault);
+        tabDefault.setAttribute("aria-selected", String(isDefault));
+        tabCustom.setAttribute("aria-selected", String(!isDefault));
+        panelDefault.classList.toggle("active", isDefault);
+        panelCustom.classList.toggle("active", !isDefault);
+      }
+
+      tabDefault.addEventListener("click", () => setSourceTab("default"));
+      tabCustom.addEventListener("click", () => setSourceTab("custom"));
+
+      function goToPlay() {
+        if (activeSource === "custom" && !customImageUrl) {
+          fileInput.click();
+          return;
+        }
+        currentImageUrl = activeSource === "custom" ? customImageUrl : selectedDefaultUrl;
+        startNewGame();
+        pagesEl.classList.add("show-play");
+      }
+
+      function goToSetup() {
+        stopTimer();
+        setPreview(false);
+        pagesEl.classList.remove("show-play");
+      }
+
+      btnPlay.addEventListener("click", goToPlay);
+      btnBack.addEventListener("click", goToSetup);
+      btnChangeImage.addEventListener("click", goToSetup);
+
       // --- Puzzle State ---
-      let gridSize = 5; // 5 (Easy: 25), 6 (Medium: 36), 7 (Hard: 49)
+      let gridSize = 5; // 5 (25 pcs), 6 (36 pcs), 7 (49 pcs)
       let currentImageUrl = "";
       let pieces = [];
       let selectedSlot = null;
@@ -819,6 +1068,8 @@
       const statProgress = document.getElementById("stat-progress");
       const fileInput = document.getElementById("file-input");
       const btnUpload = document.getElementById("btn-upload");
+      const uploadPreview = document.getElementById("upload-preview");
+      const uploadCtaText = document.getElementById("upload-cta-text");
       const btnShuffle = document.getElementById("btn-shuffle");
       const btnPreview = document.getElementById("btn-preview");
       const btnNextLevel = document.getElementById("btn-next-level");
@@ -826,11 +1077,12 @@
       const sampleGrid = document.getElementById("sample-grid");
       const levelButtons = Array.from(document.querySelectorAll(".level-btn"));
 
+      // 6 Rich Offline Default Artworks (2 Nature, 2 City, 2 Animals)
       function createSampleImages() {
         const size = 900;
         const samples = [
           {
-            name: "Sunset Peaks",
+            name: "Nature · Peaks",
             draw: (ctx) => {
               const sky = ctx.createLinearGradient(0, 0, 0, size);
               sky.addColorStop(0, "#1E3A5F");
@@ -882,78 +1134,310 @@
             }
           },
           {
-            name: "Bauhaus Studio",
+            name: "Nature · Forest",
             draw: (ctx) => {
-              ctx.fillStyle = "#F4EFE6";
+              const sky = ctx.createLinearGradient(0, 0, 0, size * 0.7);
+              sky.addColorStop(0, "#0F2439");
+              sky.addColorStop(0.6, "#1E4D5C");
+              sky.addColorStop(1, "#79B4A9");
+              ctx.fillStyle = sky;
               ctx.fillRect(0, 0, size, size);
 
-              ctx.fillStyle = "#C85A32";
-              ctx.fillRect(0, 0, size * 0.48, size * 0.48);
-
-              ctx.fillStyle = "#2B5B6C";
+              // Moon & stars
+              ctx.fillStyle = "#FDF8E1";
               ctx.beginPath();
-              ctx.arc(size * 0.72, size * 0.28, size * 0.2, 0, Math.PI * 2);
+              ctx.arc(size * 0.25, size * 0.22, 74, 0, Math.PI * 2);
               ctx.fill();
 
-              ctx.fillStyle = "#E8B03C";
+              ctx.fillStyle = "rgba(255,255,255,0.75)";
+              const stars = [[0.52,0.12,5],[0.68,0.18,4],[0.82,0.11,6],[0.42,0.24,3],[0.76,0.28,4],[0.12,0.34,4]];
+              stars.forEach(([x,y,r]) => {
+                ctx.beginPath();
+                ctx.arc(size * x, size * y, r, 0, Math.PI * 2);
+                ctx.fill();
+              });
+
+              // Hills
+              ctx.fillStyle = "#2E6F65";
               ctx.beginPath();
-              ctx.moveTo(size * 0.08, size * 0.92);
-              ctx.lineTo(size * 0.48, size * 0.52);
-              ctx.lineTo(size * 0.88, size * 0.92);
+              ctx.moveTo(0, size * 0.62);
+              ctx.quadraticCurveTo(size * 0.35, size * 0.45, size * 0.7, size * 0.6);
+              ctx.quadraticCurveTo(size * 0.88, size * 0.66, size, size * 0.56);
+              ctx.lineTo(size, size);
+              ctx.lineTo(0, size);
               ctx.closePath();
               ctx.fill();
 
-              ctx.fillStyle = "#1F1E1C";
-              ctx.fillRect(size * 0.48, size * 0.48, size * 0.52, size * 0.14);
+              // Pine trees
+              function drawPine(cx, baseY, h, color) {
+                ctx.fillStyle = color;
+                for (let layer = 0; layer < 3; layer++) {
+                  const topY = baseY - h + layer * (h * 0.22);
+                  const w = (h * 0.22) + layer * (h * 0.1);
+                  ctx.beginPath();
+                  ctx.moveTo(cx, topY);
+                  ctx.lineTo(cx - w, topY + h * 0.38);
+                  ctx.lineTo(cx + w, topY + h * 0.38);
+                  ctx.closePath();
+                  ctx.fill();
+                }
+              }
+              drawPine(size * 0.14, size * 0.85, 290, "#19433E");
+              drawPine(size * 0.34, size * 0.88, 340, "#123430");
+              drawPine(size * 0.58, size * 0.86, 260, "#19433E");
+              drawPine(size * 0.78, size * 0.9, 360, "#0E2926");
+              drawPine(size * 0.92, size * 0.86, 280, "#19433E");
 
-              ctx.fillStyle = "#F4EFE6";
-              ctx.beginPath();
-              ctx.arc(size * 0.24, size * 0.24, size * 0.1, 0, Math.PI * 2);
-              ctx.fill();
-
-              ctx.fillStyle = "#3D7A5A";
-              ctx.fillRect(size * 0.68, size * 0.68, size * 0.24, size * 0.24);
+              ctx.fillStyle = "#0B1F1D";
+              ctx.fillRect(0, size * 0.84, size, size * 0.16);
             }
           },
           {
-            name: "Botanical",
+            name: "City · Skyline",
             draw: (ctx) => {
-              ctx.fillStyle = "#E6EFE9";
+              const sky = ctx.createLinearGradient(0, 0, 0, size * 0.72);
+              sky.addColorStop(0, "#141E30");
+              sky.addColorStop(0.55, "#2C3E50");
+              sky.addColorStop(1, "#D66853");
+              ctx.fillStyle = sky;
               ctx.fillRect(0, 0, size, size);
 
-              ctx.fillStyle = "#F4D6B0";
+              // Buildings
+              const buildings = [
+                { x: 30, w: 120, h: 360, c: "#1B263B" },
+                { x: 160, w: 145, h: 490, c: "#23324D" },
+                { x: 320, w: 130, h: 580, c: "#162033" },
+                { x: 465, w: 165, h: 430, c: "#263754" },
+                { x: 645, w: 120, h: 520, c: "#1B263B" },
+                { x: 775, w: 105, h: 340, c: "#23324D" }
+              ];
+              const horizon = size * 0.76;
+              buildings.forEach((b, idx) => {
+                ctx.fillStyle = b.c;
+                ctx.fillRect(b.x, horizon - b.h, b.w, b.h);
+                // Lit windows
+                ctx.fillStyle = idx % 2 === 0 ? "#FFD166" : "#F4A261";
+                for (let wy = horizon - b.h + 26; wy < horizon - 30; wy += 36) {
+                  for (let wx = b.x + 18; wx < b.x + b.w - 24; wx += 30) {
+                    if ((wx + wy) % 3 !== 0) {
+                      ctx.fillRect(wx, wy, 14, 20);
+                    }
+                  }
+                }
+              });
+
+              // Harbor water & reflections
+              const water = ctx.createLinearGradient(0, horizon, 0, size);
+              water.addColorStop(0, "#1D3557");
+              water.addColorStop(1, "#0B132B");
+              ctx.fillStyle = water;
+              ctx.fillRect(0, horizon, size, size - horizon);
+
+              ctx.fillStyle = "rgba(255, 209, 102, 0.35)";
+              for (let i = 0; i < 14; i++) {
+                ctx.fillRect(70 + (i * 60) % 740, horizon + 18 + (i % 5) * 34, 52, 8);
+              }
+            }
+          },
+          {
+            name: "City · Canal",
+            draw: (ctx) => {
+              const sky = ctx.createLinearGradient(0, 0, 0, size * 0.6);
+              sky.addColorStop(0, "#5FA8D3");
+              sky.addColorStop(1, "#CAE9FF");
+              ctx.fillStyle = sky;
+              ctx.fillRect(0, 0, size, size);
+
+              // Colorful European canal houses
+              const houses = [
+                { x: 20, w: 165, h: 400, c: "#E07A5F", roof: "#9E3B2B" },
+                { x: 190, w: 170, h: 460, c: "#F2CC8F", roof: "#C87D2E" },
+                { x: 365, w: 170, h: 430, c: "#81B29A", roof: "#3D6B57" },
+                { x: 540, w: 170, h: 480, c: "#E8998D", roof: "#A84A3E" },
+                { x: 715, w: 165, h: 410, c: "#3D405B", roof: "#24263B" }
+              ];
+              const base = size * 0.72;
+              houses.forEach((h) => {
+                ctx.fillStyle = h.c;
+                ctx.fillRect(h.x, base - h.h, h.w, h.h);
+                ctx.fillStyle = h.roof;
+                ctx.beginPath();
+                ctx.moveTo(h.x - 8, base - h.h);
+                ctx.lineTo(h.x + h.w / 2, base - h.h - 90);
+                ctx.lineTo(h.x + h.w + 8, base - h.h);
+                ctx.closePath();
+                ctx.fill();
+
+                ctx.fillStyle = "#FFFDF7";
+                for (let r = 0; r < 3; r++) {
+                  ctx.fillRect(h.x + 28, base - h.h + 44 + r * 105, 42, 62);
+                  ctx.fillRect(h.x + h.w - 70, base - h.h + 44 + r * 105, 42, 62);
+                }
+              });
+
+              // Canal & arched bridge
+              ctx.fillStyle = "#2A6F97";
+              ctx.fillRect(0, base, size, size - base);
+
+              ctx.fillStyle = "#D8C3A5";
               ctx.beginPath();
-              ctx.arc(size * 0.5, size * 0.48, size * 0.34, Math.PI, 0);
-              ctx.lineTo(size * 0.84, size * 0.88);
-              ctx.lineTo(size * 0.16, size * 0.88);
+              ctx.moveTo(0, base + 40);
+              ctx.quadraticCurveTo(size * 0.5, base - 40, size, base + 40);
+              ctx.lineTo(size, base + 120);
+              ctx.quadraticCurveTo(size * 0.5, base + 40, 0, base + 120);
+              ctx.closePath();
+              ctx.fill();
+            }
+          },
+          {
+            name: "Animal · Fox",
+            draw: (ctx) => {
+              // Warm autumn meadow backdrop
+              const bg = ctx.createLinearGradient(0, 0, 0, size);
+              bg.addColorStop(0, "#E9F1DF");
+              bg.addColorStop(1, "#B8D4A6");
+              ctx.fillStyle = bg;
+              ctx.fillRect(0, 0, size, size);
+
+              // Soft sun halo
+              ctx.fillStyle = "#F7DFB0";
+              ctx.beginPath();
+              ctx.arc(size * 0.5, size * 0.45, 310, 0, Math.PI * 2);
+              ctx.fill();
+
+              // Fox body
+              ctx.fillStyle = "#D95D2B";
+              ctx.beginPath();
+              ctx.ellipse(size * 0.5, size * 0.72, 165, 190, 0, 0, Math.PI * 2);
+              ctx.fill();
+
+              // White chest
+              ctx.fillStyle = "#FFF9F2";
+              ctx.beginPath();
+              ctx.ellipse(size * 0.5, size * 0.76, 86, 130, 0, 0, Math.PI * 2);
+              ctx.fill();
+
+              // Ears
+              ctx.fillStyle = "#C84B1D";
+              ctx.beginPath();
+              ctx.moveTo(size * 0.28, size * 0.36);
+              ctx.lineTo(size * 0.22, size * 0.14);
+              ctx.lineTo(size * 0.42, size * 0.26);
               ctx.closePath();
               ctx.fill();
 
-              ctx.strokeStyle = "#2C5E43";
-              ctx.lineWidth = 14;
-              ctx.lineCap = "round";
               ctx.beginPath();
-              ctx.moveTo(size * 0.5, size * 0.88);
-              ctx.quadraticCurveTo(size * 0.46, size * 0.55, size * 0.52, size * 0.22);
-              ctx.stroke();
+              ctx.moveTo(size * 0.72, size * 0.36);
+              ctx.lineTo(size * 0.78, size * 0.14);
+              ctx.lineTo(size * 0.58, size * 0.26);
+              ctx.closePath();
+              ctx.fill();
 
+              // Head
+              ctx.fillStyle = "#E0632F";
+              ctx.beginPath();
+              ctx.moveTo(size * 0.24, size * 0.38);
+              ctx.quadraticCurveTo(size * 0.5, size * 0.2, size * 0.76, size * 0.38);
+              ctx.lineTo(size * 0.5, size * 0.62);
+              ctx.closePath();
+              ctx.fill();
+
+              // White cheeks
+              ctx.fillStyle = "#FFF9F2";
+              ctx.beginPath();
+              ctx.moveTo(size * 0.24, size * 0.38);
+              ctx.lineTo(size * 0.44, size * 0.48);
+              ctx.lineTo(size * 0.5, size * 0.62);
+              ctx.closePath();
+              ctx.fill();
+
+              ctx.beginPath();
+              ctx.moveTo(size * 0.76, size * 0.38);
+              ctx.lineTo(size * 0.56, size * 0.48);
+              ctx.lineTo(size * 0.5, size * 0.62);
+              ctx.closePath();
+              ctx.fill();
+
+              // Eyes & Nose
+              ctx.fillStyle = "#1F1E1C";
+              ctx.beginPath();
+              ctx.arc(size * 0.4, size * 0.42, 16, 0, Math.PI * 2);
+              ctx.arc(size * 0.6, size * 0.42, 16, 0, Math.PI * 2);
+              ctx.fill();
+
+              ctx.beginPath();
+              ctx.arc(size * 0.5, size * 0.6, 22, 0, Math.PI * 2);
+              ctx.fill();
+            }
+          },
+          {
+            name: "Animal · Toucan",
+            draw: (ctx) => {
+              ctx.fillStyle = "#184E59";
+              ctx.fillRect(0, 0, size, size);
+
+              // Tropical leaves
               const leaves = [
-                { x: 0.49, y: 0.68, rx: 110, ry: 46, rot: -0.5, color: "#3D7A5A" },
-                { x: 0.5, y: 0.62, rx: 115, ry: 48, rot: 0.55, color: "#2C5E43" },
-                { x: 0.49, y: 0.46, rx: 105, ry: 44, rot: -0.6, color: "#4E936D" },
-                { x: 0.51, y: 0.41, rx: 100, ry: 42, rot: 0.6, color: "#3D7A5A" },
-                { x: 0.52, y: 0.23, rx: 64, ry: 34, rot: -1.45, color: "#C85A32" }
+                { x: 140, y: 180, rx: 170, ry: 75, rot: -0.4, c: "#2E8B57" },
+                { x: 760, y: 200, rx: 180, ry: 80, rot: 0.5, c: "#3DA35D" },
+                { x: 170, y: 740, rx: 190, ry: 82, rot: 0.3, c: "#26734D" },
+                { x: 740, y: 720, rx: 175, ry: 76, rot: -0.45, c: "#2E8B57" }
               ];
               leaves.forEach((l) => {
                 ctx.save();
-                ctx.translate(size * l.x, size * l.y);
+                ctx.translate(l.x, l.y);
                 ctx.rotate(l.rot);
-                ctx.fillStyle = l.color;
+                ctx.fillStyle = l.c;
                 ctx.beginPath();
-                ctx.ellipse(l.rx * 0.6, 0, l.rx * 0.65, l.ry, 0, 0, Math.PI * 2);
+                ctx.ellipse(0, 0, l.rx, l.ry, 0, 0, Math.PI * 2);
                 ctx.fill();
                 ctx.restore();
               });
+
+              // Branch
+              ctx.strokeStyle = "#7F4F24";
+              ctx.lineWidth = 34;
+              ctx.lineCap = "round";
+              ctx.beginPath();
+              ctx.moveTo(80, size * 0.78);
+              ctx.quadraticCurveTo(size * 0.5, size * 0.72, size - 80, size * 0.8);
+              ctx.stroke();
+
+              // Toucan body
+              ctx.fillStyle = "#161925";
+              ctx.beginPath();
+              ctx.ellipse(size * 0.42, size * 0.56, 130, 195, -0.15, 0, Math.PI * 2);
+              ctx.fill();
+
+              // Yellow throat
+              ctx.fillStyle = "#FFD166";
+              ctx.beginPath();
+              ctx.ellipse(size * 0.46, size * 0.46, 80, 105, -0.1, 0, Math.PI * 2);
+              ctx.fill();
+
+              // Vibrant beak
+              ctx.fillStyle = "#F77F00";
+              ctx.beginPath();
+              ctx.moveTo(size * 0.48, size * 0.32);
+              ctx.quadraticCurveTo(size * 0.82, size * 0.32, size * 0.84, size * 0.5);
+              ctx.quadraticCurveTo(size * 0.66, size * 0.48, size * 0.48, size * 0.46);
+              ctx.closePath();
+              ctx.fill();
+
+              ctx.fillStyle = "#D62828";
+              ctx.beginPath();
+              ctx.arc(size * 0.8, size * 0.45, 28, 0, Math.PI * 2);
+              ctx.fill();
+
+              // Eye
+              ctx.fillStyle = "#4CC9F0";
+              ctx.beginPath();
+              ctx.arc(size * 0.45, size * 0.39, 24, 0, Math.PI * 2);
+              ctx.fill();
+              ctx.fillStyle = "#161925";
+              ctx.beginPath();
+              ctx.arc(size * 0.45, size * 0.39, 12, 0, Math.PI * 2);
+              ctx.fill();
             }
           }
         ];
@@ -1220,7 +1704,6 @@
         levelButtons.forEach((btn) => {
           btn.classList.toggle("active", Number(btn.dataset.grid) === gridSize);
         });
-        startNewGame();
       }
 
       btnUpload.addEventListener("click", () => fileInput.click());
@@ -1232,9 +1715,11 @@
         reader.onload = (ev) => {
           const img = new Image();
           img.onload = () => {
-            currentImageUrl = cropImageToSquare(img);
-            document.querySelectorAll(".sample-thumb").forEach((el) => el.classList.remove("active"));
-            startNewGame();
+            customImageUrl = cropImageToSquare(img);
+            uploadPreview.src = customImageUrl;
+            uploadPreview.classList.add("visible");
+            uploadCtaText.textContent = "Change Photo";
+            setSourceTab("custom");
           };
           img.src = ev.target.result;
         };
@@ -1250,31 +1735,41 @@
       btnPreview.addEventListener("click", () => setPreview(!isPreviewing));
       btnPlayAgain.addEventListener("click", startNewGame);
       btnNextLevel.addEventListener("click", () => {
-        if (gridSize < 7) setLevel(gridSize + 1);
+        if (gridSize < 7) {
+          setLevel(gridSize + 1);
+          startNewGame();
+        }
       });
 
+      // Initialize 6 built-in samples (Nature, City, Animals)
       const samples = createSampleImages();
       samples.forEach((sample, idx) => {
         const btn = document.createElement("button");
         btn.type = "button";
         btn.className = "sample-thumb" + (idx === 0 ? " active" : "");
         btn.title = sample.name;
-        btn.setAttribute("aria-label", `Use ${sample.name} sample image`);
+        btn.setAttribute("aria-label", `Use ${sample.name} image`);
+
         const img = document.createElement("img");
         img.src = sample.url;
         img.alt = sample.name;
+
+        const label = document.createElement("span");
+        label.className = "sample-label";
+        label.textContent = sample.name;
+
         btn.appendChild(img);
+        btn.appendChild(label);
         btn.addEventListener("click", () => {
-          currentImageUrl = sample.url;
+          selectedDefaultUrl = sample.url;
           document.querySelectorAll(".sample-thumb").forEach((el) => el.classList.remove("active"));
           btn.classList.add("active");
-          startNewGame();
         });
         sampleGrid.appendChild(btn);
       });
 
-      currentImageUrl = samples[0].url;
-      startNewGame();
+      selectedDefaultUrl = samples[0].url;
+      currentImageUrl = selectedDefaultUrl;
     })();
   </script>
 </body>
